@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>My Game Hub</title>
+<style>
+  :root{--bg:#0b1220;--card:#0f1724;--accent:#ffd166;--muted:#94a3b8;}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#e6eef8;background:linear-gradient(180deg,#061021,#071428);}
+  .wrap{max-width:1100px;margin:28px auto;padding:18px;display:grid;grid-template-columns:300px 1fr;gap:18px;}
+  .sidebar{background:rgba(255,255,255,0.02);padding:14px;border-radius:10px;}
+  .logo{font-weight:700;color:var(--accent);font-size:20px;margin-bottom:10px;}
+  .nav a{display:block;padding:10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:6px;}
+  .nav a.active{background:rgba(255,255,255,0.02);color:#e8f3ff;}
+  .main{background:rgba(255,255,255,0.02);padding:14px;border-radius:10px;min-height:520px;}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  h1{font-size:18px;margin:0}
+  canvas{display:block;background:#000;border-radius:8px;max-width:100%;}
+  .controls{margin-top:8px;color:var(--muted);font-size:13px;}
+  .small{font-size:13px;color:var(--muted)}
+  .footer{margin-top:10px;font-size:13px;color:var(--muted)}
+  button{background:var(--accent);border:none;color:#000;padding:8px 12px;border-radius:8px;cursor:pointer}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="logo">My Game Hub</div>
+    <nav class="nav" id="menu">
+      <a href="#home" data-game="home" class="active">Home</a>
+      <a href="#blockcraft" data-game="blockcraft">BlockCraft (Minecraft-like)</a>
+      <a href="#obbyrun" data-game="obbyrun">ObbyRun (Roblox-like)</a>
+      <a href="#snake" data-game="snake">Snake</a>
+      <a href="#retrobowl" data-game="retrobowl">Retro Bowl (Arcade)</a>
+      <a href="#flappy" data-game="flappy">Flappy Bird</a>
+    </nav>
+    <div class="footer">
+      <div class="small">Instructions: pick a game from the left, then press the green start button inside each game panel. Controls are shown in each game's controls area.</div>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header>
+      <h1 id="title">Welcome — pick a game</h1>
+      <div><span class="small" id="status">Ready</span></div>
+    </header>
+
+    <section id="home" class="page">
+      <p class="small">Welcome to your custom Game Hub. This single-page site contains lightweight playable versions of the games you requested. Click a game on the left to load it. These are simplified, original implementations inspired by the gameplay of the named titles.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px">
+        <div style="background:rgba(255,255,255,0.02);padding:10px;border-radius:8px">
+          <b>BlockCraft</b><div class="small">Place & remove blocks on a 2D grid. Explore.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.02);padding:10px;border-radius:8px">
+          <b>ObbyRun</b><div class="small">Simple obstacle runner (jump to avoid blocks).</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.02);padding:10px;border-radius:8px">
+          <b>Snake</b><div class="small">Classic snake — eat pixels to grow.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.02);padding:10px;border-radius:8px">
+          <b>Retro Bowl</b><div class="small">Arcade-style kicker: time your kicks to score.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.02);padding:10px;border-radius:8px">
+          <b>Flappy</b><div class="small">Fly the bird through gaps — space to flap.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME PANELS (only one visible at a time) -->
+    <section id="blockcraft" class="page" style="display:none">
+      <h2>BlockCraft — 2D Block Placer</h2>
+      <canvas id="blockCanvas" width="600" height="420"></canvas>
+      <div class="controls">
+        Left-click to place a block, right-click (or Shift+click) to remove. Use arrow keys to move the player (WASD or arrows). Press <b>R</b> to reset.
+      </div>
+      <div style="margin-top:8px"><button id="bcReset">Reset</button></div>
+    </section>
+
+    <section id="obbyrun" class="page" style="display:none">
+      <h2>ObbyRun — Obstacle Runner</h2>
+      <canvas id="obbyCanvas" width="600" height="320"></canvas>
+      <div class="controls">Left/Right to move, Space to jump. Reach as far as you can — obstacles spawn.</div>
+      <div style="margin-top:8px"><button id="obbyStart">Start</button> <span id="obbyScore" class="small"></span></div>
+    </section>
+
+    <section id="snake" class="page" style="display:none">
+      <h2>Snake</h2>
+      <canvas id="snakeCanvas" width="480" height="320"></canvas>
+      <div class="controls">Arrow keys to move. Eat the food to grow. Press P to pause.</div>
+      <div style="margin-top:8px"><button id="snakeStart">Start</button> <span id="snakeScore" class="small"></span></div>
+    </section>
+
+    <section id="retrobowl" class="page" style="display:none">
+      <h2>Retro Bowl — Kicker</h2>
+      <canvas id="retroCanvas" width="600" height="320"></canvas>
+      <div class="controls">Press and hold Space to charge, release to kick. Aim for the goal!</div>
+      <div style="margin-top:8px"><button id="retroStart">Start</button> <span id="retroScore" class="small"></span></div>
+    </section>
+
+    <section id="flappy" class="page" style="display:none">
+      <h2>Flappy</h2>
+      <canvas id="flappyCanvas" width="480" height="420"></canvas>
+      <div class="controls">Press Space or tap the canvas to flap. Avoid pipes. Press R to reset after game over.</div>
+      <div style="margin-top:8px"><button id="flappyStart">Start</button> <span id="flappyScore" class="small"></span></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ---------- Navigation ---------- */
+const links = document.querySelectorAll('.nav a');
+const pages = document.querySelectorAll('.page');
+const title = document.getElementById('title');
+const status = document.getElementById('status');
+function showPage(id){
+  pages.forEach(p=>p.style.display='none');
+  document.getElementById(id).style.display='block';
+  links.forEach(a=>a.classList.toggle('active', a.dataset.game===id));
+  title.textContent = (id==='home' ? 'Welcome — pick a game' : document.querySelector('.nav a[data-game="'+id+'"]').textContent);
+  status.textContent = 'Ready';
+}
+links.forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    showPage(a.dataset.game);
+    history.replaceState(null,null,'#'+a.dataset.game);
+  });
+});
+const startHash = location.hash.replace('#','') || 'home';
+showPage(startHash);
+
+/* ---------- BlockCraft (simple 2D block placer + player) ---------- */
+(function(){
+  const canvas = document.getElementById('blockCanvas');
+  const ctx = canvas.getContext('2d');
+  const cols = 20, rows = 14;
+  const cell = Math.floor(Math.min(canvas.width/cols, canvas.height/rows));
+  let grid = Array.from({length:rows},()=>Array(cols).fill(0));
+  let player = {x:Math.floor(cols/2), y:Math.floor(rows/2)};
+
+  function draw(){
+    ctx.fillStyle='#0b1220';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    // draw grid
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const x=c*cell,y=r*cell;
+        if(grid[r][c]){
+          ctx.fillStyle='#6b8c5a';
+          ctx.fillRect(x,y,cell-1,cell-1);
+        } else {
+          ctx.fillStyle='#09121a';
+          ctx.fillRect(x,y,cell-1,cell-1);
+        }
+      }
+    }
+    // player
+    ctx.fillStyle='#ffd166';
+    ctx.fillRect(player.x*cell+4, player.y*cell+4, cell-8, cell-8);
+  }
+
+  function placeBlock(evt){
+    evt.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+   
